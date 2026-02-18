@@ -9,7 +9,7 @@ export const signup = async (req: Request, res: Response) => {
 
         // 1️⃣ Check if user already exists
         const existingUser = await pool.query(
-            "SELECT * FROM users WHERE email = $1",
+            "SELECT * FROM admins WHERE email = $1",
             [email]
         );
 
@@ -22,7 +22,7 @@ export const signup = async (req: Request, res: Response) => {
 
         // 3️⃣ Insert user into DB
         const newUser = await pool.query(
-            "INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, role",
+            "INSERT INTO admins (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, role",
             [name, email, hashedPassword, role]
         );
 
@@ -55,7 +55,7 @@ export const signin = async (req: Request, res: Response) => {
         const { email, password } = req.body;
 
         const userResult = await pool.query(
-            "SELECT * FROM users WHERE email = $1",
+            "SELECT * FROM admins WHERE email = $1",
             [email]
         );
 

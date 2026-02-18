@@ -8,7 +8,7 @@
     // See also https://aka.ms/tsconfig/module
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "target": "ES2020",
+    "target": "ESNext",
     "types": [],
     // For nodejs:
     // "lib": ["esnext"],

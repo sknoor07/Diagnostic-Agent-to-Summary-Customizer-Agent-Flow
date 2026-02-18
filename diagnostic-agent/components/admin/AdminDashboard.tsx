@@ -5,6 +5,7 @@ import PromptSection from "./PromptSection";
 import DataSection from "./DataSection";
 import ResultSection from "./ResultSection";
 import { toast } from "react-hot-toast";
+import api from "@/lib/axios";
 
 export default function AdminDashboard() {
     const [prompt, setPrompt] = useState("");
@@ -12,9 +13,16 @@ export default function AdminDashboard() {
     const [result, setResult] = useState<any>(null);
     const [loading, setLoading] = useState(false);
 
-    const handleSavePrompt = () => {
-        localStorage.setItem("diagnosticPrompt", prompt);
-        toast.success("Prompt saved successfully!");
+    const handleSavePrompt = async () => {
+        try {
+            await api.post("/admin/prompts", {
+                prompt_text: prompt,
+            });
+
+            toast.success("Prompt saved successfully!");
+        } catch (err: any) {
+            toast.error(err.response?.data?.message || "Failed to save prompt");
+        }
     };
 
     const handleCompute = async () => {
@@ -22,21 +30,32 @@ export default function AdminDashboard() {
             toast.error("Please upload or paste data first.");
             return;
         }
+        if (!data.student_id) {
+            toast.error("student_id missing in uploaded JSON.");
+            return;
+        }
+        setLoading(true);
+
 
         setLoading(true);
 
-        // 🔥 Mock compute for now
-        setTimeout(() => {
-            const mock = {
-                sqiScore: 91,
-                status: "Excellent",
-                processedAt: new Date().toISOString(),
-            };
+        try {
+            await api.post("/admin/upload-attempt", data);
 
-            setResult(mock);
+            const { data: resultData } = await api.post(
+                `/admin/compute-sqi/${data.student_id}`
+            );
+
+            setResult(resultData);
+
             toast.success("SQI Computed Successfully!");
+        } catch (err: any) {
+            toast.error(
+                err.response?.data?.message || "Computation failed"
+            );
+        } finally {
             setLoading(false);
-        }, 1500);
+        }
     };
 
     return (

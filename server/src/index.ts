@@ -32,7 +32,7 @@ app.get("/", (req, res) => {
 });
 
 app.get(
-    "/api/admin/test",  
+    "/api/admin/test",
     authenticate,
     authorize(["admin"]),
     (req, res) => {
